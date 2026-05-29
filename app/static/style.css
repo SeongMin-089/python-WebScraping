@@ -64,6 +64,14 @@ nav a {
     gap: 16px;
 }
 
+.article-links {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.article-link,
 .cafe-link {
     font-weight: 700;
     text-decoration: none;

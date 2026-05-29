@@ -55,9 +55,15 @@
                         </p>
 
                         <div class="article-bottom">
-                            <a class="cafe-link" href="{{ article.cafeurl }}" target="_blank">
-                                카페 바로가기
-                            </a>
+                            <div class="article-links">
+                                <a class="article-link" href="{{ article.link }}" target="_blank">
+                                    게시글 원문 보기
+                                </a>
+
+                                <a class="cafe-link" href="{{ article.cafeurl }}" target="_blank">
+                                    카페 바로가기
+                                </a>
+                            </div>
 
                             <form action="/favorites" method="post" class="favorite-form">
                                 <input type="hidden" name="keyword" value="{{ article.keyword }}">
