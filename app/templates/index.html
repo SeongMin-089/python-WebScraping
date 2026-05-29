@@ -1,71 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{title}}</title>
+    <title>{{ title }}</title>
+
     <link rel="stylesheet" href="https://unpkg.com/mvp.css">
     <link rel="stylesheet" href="/static/style.css">
-    <style>
-
-    </style>
 </head>
 <body>
     <header>
-        <h1>콜렉터 북북</h1>
+        <h1>콜렉터 카페</h1>
+
         <nav>
             <a href="/">검색</a>
             <a href="/favorites">즐겨찾기 목록</a>
         </nav>
     </header>
+
     <center>
-        <form id="search_form" action="/search">
-            <input type="text" placeholder="keyword" id="search_input" name="q">
-            <button>검색</button>
+        <form id="search_form" action="/search" method="get">
+            <input
+                type="text"
+                id="search_input"
+                name="q"
+                placeholder="검색어를 입력하세요"
+                value="{{ keyword if keyword else '' }}"
+            >
+            <button type="submit">검색</button>
         </form>
     </center>
+
     <main>
-        {% if books %}
-        <center>
-            <h3>{{books|length}}개 데이터 수집...</h3>
-        </center>
-        <section>
-            {% for book in books %}
-            <div class="book">
-                <img src="{{book.image}}" width="150px" height="150px">
-                <p>
-                    {% if book.publisher | length >10 %}
-                    {{book.publisher[:10]}}...
-                    {% else %} {{book.publisher}} {% endif %}
-                </p>
-                <p>
-                    {{book.price}}원
-                </p>
-                <form action="/favorites" method="post" class="isFav">
-                    <input type="hidden" name="keyword" value="{{book.keyword}}">
-                    <input type="hidden" name="publisher" value="{{book.publisher}}">
-                    <input type="hidden" name="price" value="{{book.price}}">
-                    <input type="hidden" name="image" value="{{book.image}}">
-                    <input type="hidden" name="next_url" value="{{next_url}}">
-                    <button type="submit" class="heart_button" title="즐겨찾기">
-                        {% if book.is_favorite %}
-                        ♥
-                        {% else %} 
-                        ♡
-                        {% endif %} 
-                    </button>
-                </form>
-            </div>
-            {% endfor %}
-        </section>
-        
+        {% if articles %}
+            <center>
+                <h3>{{ articles|length }}개 카페글 수집...</h3>
+            </center>
+
+            <section class="article-list">
+                {% for article in articles %}
+                    <article class="article-card">
+                        <span class="cafe-name">
+                            {{ article.cafename }}
+                        </span>
+
+                        <h3 class="article-title">
+                            <a href="{{ article.link }}" target="_blank">
+                                {{ article.title }}
+                            </a>
+                        </h3>
+
+                        <p class="article-description">
+                            {{ article.description }}
+                        </p>
+
+                        <div class="article-bottom">
+                            <a class="cafe-link" href="{{ article.cafeurl }}" target="_blank">
+                                카페 바로가기
+                            </a>
+
+                            <form action="/favorites" method="post" class="favorite-form">
+                                <input type="hidden" name="keyword" value="{{ article.keyword }}">
+                                <input type="hidden" name="title" value="{{ article.title }}">
+                                <input type="hidden" name="description" value="{{ article.description }}">
+                                <input type="hidden" name="cafename" value="{{ article.cafename }}">
+                                <input type="hidden" name="cafeurl" value="{{ article.cafeurl }}">
+                                <input type="hidden" name="link" value="{{ article.link }}">
+                                <input type="hidden" name="next_url" value="{{ next_url }}">
+
+                                <button type="submit" class="heart-button" title="즐겨찾기">
+                                    {% if article.is_favorite %}
+                                        ♥
+                                    {% else %}
+                                        ♡
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
         {% else %}
-        <center>
-            <h3>{{books|length}}개 데이터 수집...</h3>
-        </center>
+            <center>
+                {% if title == "즐겨찾기 목록" %}
+                    <h3>즐겨찾기한 카페글이 없습니다.</h3>
+                {% else %}
+                    <h3>검색어를 입력하세요.</h3>
+                {% endif %}
+            </center>
         {% endif %}
-
     </main>
-
 </body>
 </html>
