@@ -1,6 +1,7 @@
 import re
 from html import unescape
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -10,7 +11,6 @@ from fastapi.staticfiles import StaticFiles
 from app.models import mongodb
 from app.models.cafe import CafeArticleModel
 from app.cafe_scraper import NaverCafeScraper
-
 
 app = FastAPI()
 
@@ -22,7 +22,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 def clean_text(text: str) -> str:
     text = unescape(text)
-    text = re.sub(r"</?b>", "", text)
+    text = re.sub(r"<[^>]*>", "", text)
     return text.strip()
 
 
@@ -32,19 +32,30 @@ async def root(request: Request):
         request,
         "index.html",
         {
-            "title": "카페북북",
+            "title": "CafeIndex",
             "articles": [],
+            "keyword": "",
+            "collect_count": 30,
             "next_url": "/",
         },
     )
 
 
 @app.get("/search", response_class=HTMLResponse)
-async def search(request: Request, q: str):
-    keyword = q
+async def search(
+    request: Request,
+    q: str,
+    collect_count: int = 30,
+):
+    keyword = q.strip()
+
+    if collect_count not in [10, 30, 50, 100]:
+        collect_count = 30
+
+    page_count = collect_count // 10
 
     naver_cafe_scraper = NaverCafeScraper()
-    articles = await naver_cafe_scraper.search(keyword, 10)
+    articles = await naver_cafe_scraper.search(keyword, page_count)
 
     favorite_articles = await mongodb.engine.find(
         CafeArticleModel,
@@ -70,14 +81,17 @@ async def search(request: Request, q: str):
 
         article_models.append(article_model)
 
+    encoded_keyword = quote(keyword)
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "title": "카페북북",
-            "keyword": q,
+            "title": "CafeIndex",
+            "keyword": keyword,
             "articles": article_models,
-            "next_url": f"/search?q={q}",
+            "collect_count": collect_count,
+            "next_url": f"/search?q={encoded_keyword}&collect_count={collect_count}",
         },
     )
 
@@ -95,8 +109,7 @@ async def toggle_favorite(
 ):
     favorite_article = await mongodb.engine.find_one(
         CafeArticleModel,
-        (CafeArticleModel.link == link)
-        & (CafeArticleModel.is_favorite == True),
+        (CafeArticleModel.link == link) & (CafeArticleModel.is_favorite == True),
     )
 
     if favorite_article:
@@ -129,6 +142,8 @@ async def favorites(request: Request):
         context={
             "title": "즐겨찾기 목록",
             "articles": articles,
+            "keyword": "",
+            "collect_count": 30,
             "next_url": "/favorites",
         },
     )
