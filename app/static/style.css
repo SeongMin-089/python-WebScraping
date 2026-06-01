@@ -33,6 +33,10 @@ nav a {
   transition: 0.2s ease;
 }
 
+nav a:visited {
+  color: #4b5563;
+}
+
 nav a:hover {
   background-color: #e8eefc;
   color: #2563eb;
@@ -162,6 +166,10 @@ main > center h3 {
   text-decoration: none;
 }
 
+.article-title a:visited {
+  color: #111827;
+}
+
 .article-title a:hover {
   color: #2563eb;
 }
@@ -210,6 +218,10 @@ main > center h3 {
   box-shadow: 0 5px 14px rgba(37, 99, 235, 0.22);
 }
 
+.article-link:visited {
+  color: #ffffff;
+}
+
 .article-link:hover {
   background-color: #1d4ed8;
   color: #ffffff;
@@ -222,6 +234,10 @@ main > center h3 {
   background-color: #f3f4f6;
   color: #374151;
   border: 1px solid #e5e7eb;
+}
+
+.cafe-link:visited {
+  color: #374151;
 }
 
 .cafe-link:hover {
